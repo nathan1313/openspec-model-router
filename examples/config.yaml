@@ -1,0 +1,124 @@
+# Reference config for openspec-model-router.
+#
+# Copy to ~/.config/openspec-model-router/config.yaml and edit, OR set
+# $OPENSPEC_MODEL_ROUTER_CONFIG to point at any path.
+#
+# Subscription models must use a direct provider (minimax-oauth,
+# kimi-coding, etc.) — never openrouter. Claude / Anthropic are
+# hard-blocked project-wide.
+#
+# Tier (1=frontier, 2=mid, 3=budget) is a HARD FILTER: Jev classifies
+# each task's required_tier, and models with model.tier > required_tier
+# receive a +1 rank penalty so they cannot win.
+#
+# capability_axes are an OPT-IN soft match. They use the 8-axis
+# vocabulary derived from public benchmarks (see design.md):
+#   code_generation, code_understanding, long_context, reasoning,
+#   math, tool_use, instruction_following, factual_knowledge
+# Operators declare a 0.0-1.0 score per axis. axes_match_threshold
+# (default 0.4) sets the cutoff: below that, the model gets +1.
+# v1 single-call Jev doesn't yet ask axes questions, but operators
+# can pre-populate capability_axes for future enhancement.
+
+default_model: minlm-M3  # must be a slug from `models:` below and have enabled: true
+
+models:
+  - provider: minimax-oauth
+    slug: minlm-M3
+    cost_class: subscription
+    cost_per_1k_input_usd: 0.0
+    cost_per_1k_output_usd: 0.0
+    capability_tags: [code_change, refactor, config]
+    enabled: true
+    tier: 2  # mid
+    capability_axes:  # from public benchmarks: strong reasoning, fast model
+      code_generation: 0.75
+      code_understanding: 0.7
+      reasoning: 0.7
+      long_context: 0.5
+
+  - provider: minimax-oauth
+    slug: minlm-M2.7
+    cost_class: subscription
+    cost_per_1k_input_usd: 0.0
+    cost_per_1k_output_usd: 0.0
+    capability_tags: [code_change, test, refactor]
+    enabled: true
+    tier: 2  # mid
+    capability_axes:  # from public benchmarks
+      code_generation: 0.72
+      code_understanding: 0.7
+      reasoning: 0.68
+      long_context: 0.5
+
+  - provider: minimax-oauth
+    slug: minlm-M2.7-highspeed
+    cost_class: subscription
+    cost_per_1k_input_usd: 0.0
+    cost_per_1k_output_usd: 0.0
+    capability_tags: [test, doc]
+    enabled: true
+    tier: 3  # budget: light-weight, fast
+    capability_axes:
+      code_generation: 0.5
+      instruction_following: 0.6
+
+  - provider: kimi-coding
+    slug: kimi-k3
+    cost_class: subscription
+    cost_per_1k_input_usd: 0.0
+    cost_per_1k_output_usd: 0.0
+    capability_tags: [code_change, refactor]
+    enabled: true
+    tier: 1  # frontier: long-context-strong
+    capability_axes:
+      code_generation: 0.85
+      code_understanding: 0.85
+      long_context: 0.9
+      reasoning: 0.85
+
+  - provider: openrouter
+    slug: openai/gpt-5.4-mini
+    cost_class: paid
+    cost_per_1k_input_usd: 0.00015
+    cost_per_1k_output_usd: 0.0006
+    capability_tags: [code_change, test, doc, refactor, config]
+    enabled: true
+    tier: 2  # mid-tier paid workhorse
+    capability_axes:
+      code_generation: 0.7
+      code_understanding: 0.7
+      reasoning: 0.75
+
+  - provider: openrouter
+    slug: deepseek/deepseek-v4-flash
+    cost_class: paid
+    cost_per_1k_input_usd: 0.00003
+    cost_per_1k_output_usd: 0.00012
+    capability_tags: [code_change, refactor]
+    enabled: true
+    tier: 3  # budget: cheap
+    capability_axes:
+      code_generation: 0.5
+      reasoning: 0.4
+
+# Jev classification labels. v0.13.0+: extended with debug/explain/
+# scientific/plan. Jev asks "which task type best matches this work?"
+# and we re-weight the 4 AA categories (agents/coding/general/scientific)
+# based on this label. See scripts/score_models.py DEFAULT_TASK_WEIGHTS.
+task_type_labels: [code_change, test, doc, refactor, config, debug, explain, scientific, plan]
+difficulty_levels: [easy, medium, hard]
+
+# Ordered low→high capability. Jev scores index into this list;
+# a score of len(tier_levels)-1 = frontier, 0 = budget.
+tier_levels: [budget, mid, frontier]
+
+# Below this Jev confidence margin, subscription models rank above
+# paid models of equal base rank.
+subscription_margin_threshold: 0.15
+
+# Axes match threshold (0.0-1.0). Below this, model gets +1 rank.
+axis_match_threshold: 0.4
+
+# Jev model identifier.
+jev_model: jev-latest

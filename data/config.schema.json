@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openspec-model-router.dev/schemas/config.schema.json",
+  "title": "config.yaml (router)",
+  "description": "Router configuration: model catalog + per-task-type tag vocabulary.",
+  "type": "object",
+  "required": ["default_model", "models", "task_type_labels"],
+  "properties": {
+    "default_model": {
+      "type": "string",
+      "description": "Fallback slug from models[]. Must be present and enabled: true."
+    },
+    "task_type_labels": {
+      "type": "array",
+      "description": "Task-type vocabulary used in capability_tags. Must be a subset of the 9 task weights in scripts/score_models.py.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "code_change", "test", "refactor", "config",
+          "doc", "debug", "explain", "scientific", "plan"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "difficulty_levels": {
+      "type": "array",
+      "description": "Ordered easy→hard labels. Jev scores index into this list.",
+      "items": { "type": "string" }
+    },
+    "tier_levels": {
+      "type": "array",
+      "description": "Ordered low→high tier labels. Jev scores index into this list.",
+      "items": { "type": "string" }
+    },
+    "subscription_margin_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Jev confidence margin below which subscription models rank above paid models of equal base rank."
+    },
+    "axis_match_threshold": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Below this capability_axes match score, model gets +1 rank penalty."
+    },
+    "jev_model": {
+      "type": "string",
+      "description": "Jev model identifier (e.g. 'jev-latest')."
+    },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/model_entry" }
+    }
+  },
+  "$defs": {
+    "model_entry": {
+      "type": "object",
+      "required": ["provider", "slug", "cost_class", "capability_tags", "enabled", "tier"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "minLength": 1 },
+        "cost_class": {
+          "type": "string",
+          "enum": ["subscription", "paid", "free"]
+        },
+        "cost_per_1k_input_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cost_per_1k_output_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "capability_tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "enabled": { "type": "boolean" },
+        "tier": {
+          "type": "integer",
+          "enum": [1, 2, 3],
+          "description": "1=frontier, 2=mid, 3=budget. MUST match the tier in model_benchmarks.yaml."
+        },
+        "capability_axes": {
+          "type": "object",
+          "description": "Optional: 0.0-1.0 score per axis. Used by future Jev enhancements.",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

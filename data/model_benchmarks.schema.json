@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openspec-model-router.dev/schemas/model_benchmarks.schema.json",
+  "title": "model_benchmarks.yaml",
+  "description": "Per-model benchmark data feeding the v0.13.0+ router. Each model's aa_intelligence_index (when set) is the canonical signal; per-component scores feed task-aware scoring.",
+  "type": "object",
+  "required": ["version", "n_sources", "weights", "models"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Schema version of this YAML (currently 7)."
+    },
+    "n_sources": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total number of per-component sources. Must equal the number of keys in 'weights'."
+    },
+    "weights": {
+      "type": "object",
+      "description": "Per-source weights summing to 1.0. Keys must match the n_sources count.",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "models": {
+      "type": "object",
+      "description": "Model slug → per-component benchmark entry.",
+      "additionalProperties": { "$ref": "#/$defs/model_entry" }
+    }
+  },
+  "$defs": {
+    "model_entry": {
+      "type": "object",
+      "required": ["tier"],
+      "properties": {
+        "tier": {
+          "type": "integer",
+          "enum": [1, 2, 3],
+          "description": "1=frontier, 2=mid, 3=budget. MUST match the tier in config.yaml."
+        },
+        "aa_intelligence_index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "AA's published Intelligence Index (0-100). v0.14.0+: canonical signal."
+        },
+        "aa_intelligence_index_source": { "type": "string" },
+        "last_updated": {
+          "description": "Date this entry was last updated. PyYAML auto-parses bare YYYY-MM-DD as a date object."
+        },
+        "notes": { "type": "string" }
+      },
+      "patternProperties": {
+        "^(aa_briefcase_elo|gdpval_aa_elo|automation_bench_aa|terminal_bench_4|aa_lcr|swe_bench_verified|aa_omniscience|hle|lmarena_elo|scicode|crit_pt|gdp_pdf)$": {
+          "type": ["number", "null"],
+          "description": "Per-component benchmark score. Number or null (not yet published)."
+        },
+        "^(aa_briefcase_elo|gdpval_aa_elo|automation_bench_aa|terminal_bench_4|aa_lcr|swe_bench_verified|aa_omniscience|hle|lmarena_elo|scicode|crit_pt|gdp_pdf)_source$": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

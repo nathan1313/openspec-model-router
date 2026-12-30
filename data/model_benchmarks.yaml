@@ -1,0 +1,298 @@
+# Published benchmark scores for routing decisions.
+#
+# GOLD STANDARD LIST: 12 sources that the broader ML community agrees on.
+# Sources picked from the most-cited evaluation methodology:
+#   - Artificial Analysis Intelligence Index v4.3.2 (10 components)
+#   - SWE-bench Verified (de facto code benchmark standard)
+#   - LMArena Elo (de facto human preference standard)
+#
+# This file is the SINGLE SOURCE OF TRUTH for model quality data.
+# Adding a new model: append a key under `models:`. Each source field
+# is optional — only fill in sources for which you have a current
+# public number. **DO NOT ESTIMATE VALUES** — leaving a field blank
+# is honest and the shrinkage formula handles sparse data correctly.
+#
+# Adding a new source: append the field name to `SOURCE_FIELDS` in
+# `scripts/score_models.py`, then optionally add it here with a
+# weight. Update `n_sources:` to reflect the new total.
+#
+# Source categories (12 sources total, version 7):
+#
+# AA Intelligence Index v4.3.2 components (10 — the published methodology):
+#   1.  AA-Briefcase v1.1 — agentic knowledge-work Elo.
+#   2.  GDPval-AA v2.1 — office-productivity Elo.
+#   3.  AutomationBench-AA — automated workflows.
+#   4.  Terminal-Bench 4.0 — terminal/CLI tasks.
+#   5.  SciCode — scientific code.
+#   6.  AA-LCR v1.1 — long-context retrieval.
+#   7.  AA-Omniscience — knowledge/reasoning.
+#   8.  HLE (Humanity's Last Exam) — extremely-hard questions.
+#   9.  GDP.pdf — professional document understanding.
+#   10. CritPt — research-level physics reasoning.
+#
+# Industry-standard additions (2 — universally cited):
+#   11. SWE-bench Verified — de facto standard for code-fix evaluation.
+#   12. LMArena Elo — de facto standard for human preference.
+#
+# What we DROPPED in version 7 (was 25 sources, now 12):
+# - AA Intelligence Index overall (subsumed by 10 components)
+# - AA Coding Index, AA Agentic Index (AA Intelligence components)
+# - Vals SWE Verified subset (subsumed by SWE-bench Verified)
+# - Multi-SWE-Bench, LiveCodeBench (editorial picks)
+# - Aider polyglot, SWE-Marathon, ProgramBench (editorial picks)
+# - GPQA Diamond, MMMU-Pro (not in AA methodology)
+# - Toolathlon, MCP Atlas, MCPMark-Verified, APEX-Agents, BrowseComp
+#   (editorial picks; not in AA methodology)
+# - LiveBench, BenchLM overall (aggregator rollups; editorial)
+#
+# Rationale: 25 sources invited cherry-picking bias. A model with
+# 6 sources all on its strongest benchmarks could outrank a
+# well-measured model. 12 gold-standard sources with strict
+# no-estimate policy produces more defensible rankings.
+
+version: 7
+
+# Composite weights — calibrated to match AA Intelligence Index v4.3.2's
+# category breakdown (Agents 30% + Coding 20% + General 30% + Scientific 20%).
+# Sum = 1.0.
+weights:
+  # Agents 30% (5 sources × 0.06 each)
+  aa_briefcase_elo:    0.06
+  gdpval_aa_elo:       0.06
+  automation_bench_aa: 0.06
+  terminal_bench_4:    0.06
+  aa_lcr:              0.06
+  # Coding 20% (1 source = SWE-bench Verified, gold-standard code benchmark)
+  swe_bench_verified:  0.20
+  # General 30% (AA-Omniscience 0.15 + HLE 0.075 + LMArena Elo 0.075)
+  aa_omniscience:      0.15
+  hle:                 0.075
+  lmarena_elo:         0.075
+  # Scientific Reasoning 20% (SciCode 0.07 + CritPt 0.07 + GDP.pdf 0.06)
+  scicode:             0.07
+  crit_pt:             0.07
+  gdp_pdf:             0.06
+
+# Total number of source categories (for coverage normalization).
+# If you add/remove sources above, update this number too.
+n_sources: 12
+
+models:
+
+  kimi-k2.7-code:
+    tier: 2  # mid (coding-specialized Moonshot K2.7; same family's
+        # coding sibling — one tier below K3, same kimi-coding provider;
+        # positioned alongside M-series mid)
+    aa_intelligence_index: 25.81
+    aa_intelligence_index_source: "artificialanalysis.ai/models/kimi-k2-7-code (2026-09-27)"
+    # AA Intelligence Index v4.3.2 components
+    # aa_briefcase_elo: NOT YET PUBLISHED for K2.7-Code
+    # gdpval_aa_elo: NOT YET PUBLISHED
+    # automation_bench_aa: NOT YET PUBLISHED
+    # terminal_bench_4: NOT YET PUBLISHED (independent TB numbers don't exist yet)
+    # scicode: NOT YET PUBLISHED
+    # aa_lcr: NOT YET PUBLISHED
+    # aa_omniscience: NOT YET PUBLISHED
+    # hle: NOT YET PUBLISHED (Kimi's vendor-only Kimi Code Bench v2 not used here)
+    # gdp_pdf: NOT YET PUBLISHED
+    # crit_pt: NOT YET PUBLISHED
+    # Industry-standard
+    # swe_bench_verified: NOT YET PUBLISHED by independent sources
+    #   (vendor reports SWE-bench Pro 58.6 vs Opus 4.6's 53.4; different
+    #   benchmark — explicitly NOT used as proxy here)
+    # lmarena_elo: NOT YET PUBLISHED
+    last_updated: 2026-09-27
+    notes: |
+      Coding-focused agentic model in Moonshot's K2.7 family (built on K2.6),
+      open-sourced 2026-06-12, also on Kimi API Platform + OpenRouter.
+      Subscription (kimi-coding) — same provider family as kimi-k3, so an
+      existing Kimi sub already covers it. AA Intelligence Index 25.81
+      (first occurrence on page). All per-component scores unmeasured by
+      AA / independent sources as of 2026-09-27; high shrinkage will pull
+      composite toward neutral — accurate, not flattering.
+
+  kimi-k3:
+    tier: 1  # frontier
+    # v0.14.0+: AA Intelligence Index overall (canonical anchor from AA's
+    # own published composite). Used as the primary signal for the
+    # router's published_quality_aa_score threshold (30 = mid-tier cut).
+    # Cross-checked via scripts/fetch_aa_scores.py.
+    aa_intelligence_index: 43.6
+    aa_intelligence_index_source: "artificialanalysis.ai/models/kimi-k3 (2026-09-26)"
+    # AA Intelligence Index v4.3.2 components
+    aa_briefcase_elo: 1548
+    aa_briefcase_elo_source: "benchmarklist.com/models/moonshotai-kimi-k3 (rank #5/47)"
+    gdpval_aa_elo: 1679
+    gdpval_aa_elo_source: "benchmarklist.com/models/moonshotai-kimi-k3 (rank #8/330)"
+    automation_bench_aa: 52.7
+    automation_bench_aa_source: "benchmarklist.com/models/moonshotai-kimi-k3 (rank #1/34)"
+    # terminal_bench_4: NOT YET PUBLISHED (TB 2.1 = 88.3)
+    scicode: 59.5
+    scicode_source: "pricepertoken.com/leaderboards/benchmark/scicode"
+    # aa_lcr: NOT YET PUBLISHED for K3 specifically
+    aa_omniscience: 18.4
+    aa_omniscience_source: "kingy.ai/blog/kimi-k3-benchmarks-specs-price-fable-5-gpt-5-6-sol/"
+    hle: 43.5
+    hle_source: "benchmarklist.com/benchmarks/hle"
+    # gdp_pdf: NOT YET PUBLISHED for K3 specifically
+    # crit_pt: NOT YET PUBLISHED for K3 specifically
+    # Industry-standard
+    swe_bench_verified: 0.951
+    swe_bench_verified_source: "vals.ai/models/kimi_kimi-k3"
+    lmarena_elo: 1486
+    lmarena_elo_source: "wan27.org/blog/kimi-k3-benchmarks (July 17, 2026)"
+    last_updated: 2026-09-26
+    notes: |
+      Strongest coding model in our set. AA-Briefcase Elo 1548 (#5),
+      GDPval-AA Elo 1679 (#8), AutomationBench-AA 52.7 (#1),
+      AA-Omniscience 18.4, HLE 43.5, SciCode 59.5,
+      SWE-bench Verified 0.951 (Vals), LMArena Elo 1486.
+      2.8T MoE. Closed weights.
+      Missing: TB 4.0, AA-LCR, GDP.pdf, CritPt — pending AA publication.
+
+  minlm-M3:
+    tier: 2  # mid
+    # v0.14.0+: AA Intelligence Index overall.
+    aa_intelligence_index: 29.2
+    aa_intelligence_index_source: "artificialanalysis.ai/models/minimax-m3 (2026-09-26)"
+    # AA Intelligence Index v4.3.2 components
+    aa_briefcase_elo: 1107
+    aa_briefcase_elo_source: "benchmarklist.com/models/minimax-minimax-m3"
+    gdpval_aa_elo: 1380
+    gdpval_aa_elo_source: "benchmarklist.com/models/minimax-minimax-m3 (rank #39/340)"
+    # automation_bench_aa: NOT YET PUBLISHED for M3
+    # terminal_bench_4: NOT YET PUBLISHED (TB 2.1 = 53.6)
+    # scicode: NOT YET PUBLISHED for M3
+    # aa_lcr: NOT YET PUBLISHED for M3
+    aa_omniscience: 16.48
+    aa_omniscience_source: "benchmarklist.com/benchmarks/aa_omniscience"
+    hle: 41.4
+    hle_source: "benchmarklist.com/benchmarks/hle"
+    # gdp_pdf: NOT YET PUBLISHED for M3
+    # crit_pt: NOT YET PUBLISHED for M3
+    # Industry-standard
+    swe_bench_verified: 0.49
+    swe_bench_verified_source: "thevibefather.com/blog/kimi-k3-vs-minimax-m3 (Vibe Coding Index)"
+    # lmarena_elo: NOT YET PUBLISHED for M3
+    last_updated: 2026-09-26
+    notes: |
+      Frontier M-series multimodal model. AA-Briefcase Elo 1107,
+      GDPval-AA Elo 1380 (#39), AA-Omniscience 16.48, HLE 41.4,
+      SWE-bench Verified 0.49 (Vibe Coding Index).
+      Earlier "55 on AA Intelligence Index" was launch-day; current
+      re-evaluation is 29 (per AA's updated methodology).
+
+  minlm-M2.7:
+    tier: 2  # mid
+    # v0.14.0+: AA Intelligence Index overall.
+    aa_intelligence_index: 22.8
+    aa_intelligence_index_source: "artificialanalysis.ai/models/minimax-m2-7 (2026-09-26)"
+    # AA Intelligence Index v4.3.2 components
+    aa_briefcase_elo: 1157
+    aa_briefcase_elo_source: "benchmarklist.com/models/minimax-minimax-m2-7"
+    gdpval_aa_elo: 1495
+    gdpval_aa_elo_source: "minimax.io/models/text/m27 (current snapshot)"
+    # automation_bench_aa: NOT YET PUBLISHED
+    # terminal_bench_4: NOT YET PUBLISHED (TB 2.0 = 57.0)
+    scicode: 44.4
+    scicode_source: "inferencex.semianalysis.com/model/minimax-m27 (M2.5 announcement)"
+    aa_lcr: 69.5
+    aa_lcr_source: "inferencex.semianalysis.com/model/minimax-m27 (M2.5 announcement)"
+    # aa_omniscience: NOT YET PUBLISHED
+    # hle: NOT YET PUBLISHED
+    # gdp_pdf: NOT YET PUBLISHED
+    # crit_pt: NOT YET PUBLISHED
+    # Industry-standard
+    swe_bench_verified: 0.78
+    swe_bench_verified_source: "help.apiyi.com/en/minimax-m27-highspeed-self-evolving-api-guide"
+    # lmarena_elo: NOT YET PUBLISHED
+    last_updated: 2026-09-26
+    notes: |
+      Mid-tier M-series. AA-Briefcase Elo 1157, GDPval-AA Elo 1495.
+      SciCode 44.4, AA-LCR 69.5. SWE-bench Verified 0.78. 230B MoE.
+
+  minlm-M2.7-highspeed:
+    tier: 3  # budget (speed-optimized)
+    # v0.14.0+: AA Intelligence Index overall (same as M2.7, same model).
+    aa_intelligence_index: 22.8
+    aa_intelligence_index_source: "artificialanalysis.ai/models/minimax-m2-7 (2026-09-26)"
+    # Inherit scores from M2.7 (same weights)
+    aa_briefcase_elo: 1157
+    gdpval_aa_elo: 1495
+    scicode: 44.4
+    aa_lcr: 69.5
+    swe_bench_verified: 0.78
+    last_updated: 2026-09-26
+    notes: |
+      Throughput-optimized M2.7 (100 TPS). Same quality, lower latency.
+
+  openai/gpt-5.4-mini:
+    tier: 2  # mid-tier paid workhorse
+    # v0.14.0+: AA Intelligence Index overall.
+    aa_intelligence_index: 16.8
+    aa_intelligence_index_source: "artificialanalysis.ai/models/gpt-5-mini (2026-09-26)"
+    # AA Intelligence Index v4.3.2 components — most NOT YET PUBLISHED
+    # aa_briefcase_elo: NOT YET PUBLISHED
+    # gdpval_aa_elo: NOT YET PUBLISHED
+    # automation_bench_aa: NOT YET PUBLISHED
+    # terminal_bench_4: NOT YET PUBLISHED
+    # scicode: NOT YET PUBLISHED
+    # aa_lcr: NOT YET PUBLISHED
+    # aa_omniscience: NOT YET PUBLISHED
+    hle: 39.8
+    hle_source: "deepseekai.guide/news/deepseek-benchmarks-2026/"
+    # gdp_pdf: NOT YET PUBLISHED
+    # crit_pt: NOT YET PUBLISHED
+    # Industry-standard
+    # swe_bench_verified: NOT YET PUBLISHED (SWE-bench Pro = 0.544 is a
+    #   DIFFERENT benchmark; cannot use as proxy for SWE-bench Verified)
+    # lmarena_elo: NOT YET PUBLISHED
+    last_updated: 2026-09-26
+    notes: |
+      OpenAI mid-tier. Most fields UNPUBLISHED — only HLE (39.8) is
+      grounded. This is honest: gpt-5.4-mini's published benchmark
+      data is sparse, so its score will reflect high shrinkage.
+      SWE-bench Pro 0.544 (different benchmark) intentionally NOT
+      used as proxy for SWE-bench Verified.
+
+  deepseek/deepseek-v4-flash:
+    tier: 3  # budget: cheap
+    # v0.14.0+: AA Intelligence Index overall.
+    aa_intelligence_index: 34.3
+    aa_intelligence_index_source: "artificialanalysis.ai/models/deepseek-v4-flash (2026-09-26)"
+    # AA Intelligence Index v4.3.2 components
+    aa_briefcase_elo: 831
+    aa_briefcase_elo_source: "benchmarklist.com/models/deepseek-deepseek-v4-flash (rank #29/47)"
+    gdpval_aa_elo: 1189
+    gdpval_aa_elo_source: "benchmarklist.com/models/deepseek-deepseek-v4-flash (rank #51/332)"
+    automation_bench_aa: 16.0
+    automation_bench_aa_source: "benchmarklist.com/models/deepseek-deepseek-v4-flash"
+    # terminal_bench_4: NOT YET PUBLISHED (TB 2.1 = 82.7)
+    # scicode: NOT YET PUBLISHED
+    # aa_lcr: NOT YET PUBLISHED
+    # aa_omniscience: NOT YET PUBLISHED
+    hle: 37.7
+    hle_source: "deepseekai.guide/news/deepseek-benchmarks-2026/ (V4-Pro)"
+    # gdp_pdf: NOT YET PUBLISHED
+    # crit_pt: NOT YET PUBLISHED
+    # Industry-standard
+    swe_bench_verified: 0.79
+    swe_bench_verified_source: "deepseekv4guide.org/guides/flash-benchmarks"
+    # lmarena_elo: NOT YET PUBLISHED
+    last_updated: 2026-09-26
+    notes: |
+      284B MoE (13B active). Cheap budget with AA-Briefcase Elo 831,
+      GDPval-AA Elo 1189, AutomationBench-AA 16.0, HLE 37.7.
+      SWE-bench Verified 0.79. Many fields unmeasured.
+
+# Notes on absent models:
+#
+# - kimi-for-coding / kimi-for-coding-highspeed: older K2-era models.
+#   Closest proxy: K2 Thinking (71.3% SWE-bench Verified).
+# - minlm-M2.5 / -highspeed / M2.1 / -highspeed / M2: pre-M3.
+#   M2.5 = 80.2% SWE-bench Verified, AA Intelligence 41.9.
+#   M2.1 = 74% SWE-bench Verified, AA Coding 33.
+#
+# To add a new model: copy any existing model entry, change the
+# `slug`, and fill in fields with current public numbers + source
+# attribution. DO NOT ESTIMATE — leave blank if unknown.
